@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Sales Intelligence Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container { position: relative; height: 260px; width: 100%; }
+        body { background-color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    </style>
+</head>
+<body class="p-4 md:p-8 text-slate-800">
+
+    <header class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-6 rounded-2xl shadow-xs border border-slate-100">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-950 tracking-tight">Sales Performance Analytics</h1>
+            <p class="text-slate-500 text-sm mt-1">Interactive executive BI dashboard & reporting engine</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <label class="block text-sm font-medium text-slate-600 bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 rounded-xl px-4 py-2.5 cursor-pointer transition-all duration-200">
+                <span id="upload-label">📁 Upload Data CSV</span>
+                <input type="file" id="csvFileInput" accept=".csv" class="hidden">
+            </label>
+        </div>
+    </header>
+
+    <section class="bg-white p-5 rounded-2xl shadow-xs border border-slate-100 mb-8">
+        <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Interactive Slicers</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1.5">Date Range</label>
+                <div class="flex gap-2">
+                    <input type="date" id="filterStartDate" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50/50 focus:bg-white focus:outline-blue-600">
+                    <input type="date" id="filterEndDate" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50/50 focus:bg-white focus:outline-blue-600">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1.5">City</label>
+                <select id="filterCity" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50/50 focus:bg-white focus:outline-blue-600">
+                    <option value="All">All Cities</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1.5">Product Category</label>
+                <select id="filterCategory" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50/50 focus:bg-white focus:outline-blue-600">
+                    <option value="All">All Categories</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1.5">Sales Representative</label>
+                <select id="filterRep" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50/50 focus:bg-white focus:outline-blue-600">
+                    <option value="All">All Reps</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col justify-between">
+            <span class="text-sm font-medium text-slate-500">Total Revenue</span>
+            <div class="flex items-baseline gap-2 mt-2">
+                <span id="kpiSales" class="text-3xl font-bold tracking-tight text-slate-950">$0.00</span>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col justify-between">
+            <span class="text-sm font-medium text-slate-500">Net Profit Margin</span>
+            <div class="flex items-baseline gap-2 mt-2">
+                <span id="kpiProfit" class="text-3xl font-bold tracking-tight text-emerald-600">$0.00</span>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col justify-between">
+            <span class="text-sm font-medium text-slate-500">Total Volume</span>
+            <div class="flex items-baseline gap-2 mt-2">
+                <span id="kpiOrders" class="text-3xl font-bold tracking-tight text-slate-950">0</span>
+                <span class="text-xs text-slate-400 font-medium">orders</span>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col justify-between">
+            <span class="text-sm font-medium text-slate-500">Avg. Basket Size (AOV)</span>
+            <div class="flex items-baseline gap-2 mt-2">
+                <span id="kpiAOV" class="text-3xl font-bold tracking-tight text-indigo-600">$0.00</span>
+            </div>
+        </div>
+    </section>
+
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs lg:col-span-8">
+            <h3 class="text-sm font-semibold text-slate-800 mb-4">Monthly Financial Trajectory</h3>
+            <div class="chart-container"><canvas id="chartTrend"></canvas></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs lg:col-span-4">
+            <h3 class="text-sm font-semibold text-slate-800 mb-4">Category Mix Performance</h3>
+            <div class="chart-container"><canvas id="chartCategory"></canvas></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs lg:col-span-6">
+            <h3 class="text-sm font-semibold text-slate-800 mb-4">Geographic Distribution (Top Cities)</h3>
+            <div class="chart-container"><canvas id="chartCity"></canvas></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs lg:col-span-6">
+            <h3 class="text-sm font-semibold text-slate-800 mb-4">Sales Rep Standings</h3>
+            <div class="chart-container"><canvas id="chartRep"></canvas></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs lg:col-span-4">
+            <h3 class="text-sm font-semibold text-slate-800 mb-4">Payment Pipeline Velocity</h3>
+            <div class="chart-container"><canvas id="chartPayment"></canvas></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs lg:col-span-4">
+            <h3 class="text-sm font-semibold text-slate-800 mb-4">Profitability Correlation Matrix</h3>
+            <div class="chart-container"><canvas id="chartProfitVsSales"></canvas></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs lg:col-span-4">
+            <h3 class="text-sm font-semibold text-slate-800 mb-4">Discount Erosion Thresholds</h3>
+            <div class="chart-container"><canvas id="chartDiscountImpact"></canvas></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs lg:col-span-6">
+            <h3 class="text-sm font-semibold text-slate-800 mb-3 text-emerald-700">🏆 Top 5 Star Performers (by Sales)</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-100 text-slate-400 font-medium"><th class="py-2.5">Product Asset Name</th><th class="py-2.5 text-right">Aggregate Sales</th></tr>
+                    </thead>
+                    <tbody id="topProductsTable" class="divide-y divide-slate-50 font-medium text-slate-700"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs lg:col-span-6">
+            <h3 class="text-sm font-semibold text-slate-800 mb-3 text-rose-700">⚠️ Bottom 5 Margin Risks (by Sales)</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-100 text-slate-400 font-medium"><th class="py-2.5">Product Asset Name</th><th class="py-2.5 text-right">Aggregate Sales</th></tr>
+                    </thead>
+                    <tbody id="bottomProductsTable" class="divide-y divide-slate-50 font-medium text-slate-700"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let rawDataset = [];
+        let instances = {};
+
+        // Built-in Sample Matrix matching requested schema 
+        const mockDataset = [
+            { Order_ID: "1001", Order_Date: "2026-01-15", Customer_Name: "Acme Corp", City: "New York", Region: "East", Product_Category: "Technology", Product_Name: "Cloud Server Pro", Sales_Rep: "Alice", Units_Sold: 5, Unit_Price: 500, Total_Sales: 2500, Payment_Method: "Credit Card", "Discount_%": 10, Profit: 600 },
+            { Order_ID: "1002", Order_Date: "2026-01-22", Customer_Name: "Globex", City: "San Francisco", Region: "West", Product_Category: "Technology", Product_Name: "SaaS Enterprise Licence", Sales_Rep: "Bob", Units_Sold: 2, Unit_Price: 1200, Total_Sales: 2400, Payment_Method: "Bank Transfer", "Discount_%": 0, Profit: 800 },
+            { Order_ID: "1003", Order_Date: "2026-02-05", Customer_Name: "Initech", City: "Chicago", Region: "Midwest", Product_Category: "Furniture", Product_Name: "Ergonomic Desk", Sales_Rep: "Charlie", Units_Sold: 10, Unit_Price: 150, Total_Sales: 1500, Payment_Method: "PayPal", "Discount_%": 15, Profit: 250 },
+            { Order_ID: "1004", Order_Date: "2026-02-18", Customer_Name: "Umbrella Corp", City: "New York", Region: "East", Product_Category: "Office Supplies", Product_Name: "Premium Stationery Kit", Sales_Rep: "Alice", Units_Sold: 50, Unit_Price: 20, Total_Sales: 1000, Payment_Method: "Credit Card", "Discount_%": 5, Profit: 400 },
+            { Order_ID: "1005", Order_Date: "2026-03-03", Customer_Name: "Stark Industries", City: "San Francisco", Region: "West", Product_Category: "Furniture", Product_Name: "Executive Mesh Chair", Sales_Rep: "Bob", Units_Sold: 4, Unit_Price: 400, Total_Sales: 1600, Payment_Method: "Bank Transfer", "Discount_%": 20, Profit: -50 },
+            { Order_ID: "1006", Order_Date: "2026-03-25", Customer_Name: "Wayne Ent.", City: "Chicago", Region: "Midwest", Product_Category: "Technology", Product_Name: "SaaS Enterprise Licence", Sales_Rep: "Charlie", Units_Sold: 1, Unit_Price: 1200, Total_Sales: 1200, Payment_Method: "Credit Card", "Discount_%": 0, Profit: 500 },
+            { Order_ID: "1007", Order_Date: "2026-04-10", Customer_Name: "Cyberdyne", City: "Los Angeles", Region: "West", Product_Category: "Office Supplies", Product_Name: "Eco Document Shredder", Sales_Rep: "Diana", Units_Sold: 12, Unit_Price: 80, Total_Sales: 960, Payment_Method: "PayPal", "Discount_%": 5, Profit: 300 },
+            { Order_ID: "1008", Order_Date: "2026-04-29", Customer_Name: "Tyrell Corp", City: "Los Angeles", Region: "West", Product_Category: "Technology", Product_Name: "Cloud Server Pro", Sales_Rep: "Diana", Units_Sold: 3, Unit_Price: 500, Total_Sales: 1500, Payment_Method: "Credit Card", "Discount_%": 25, Profit: 150 }
+        ];
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadDataset(mockDataset);
+            document.getElementById("csvFileInput").addEventListener("change", triggerCSVProcessing);
+            
+            // Register Filter Event Observers
+            ["filterStartDate", "filterEndDate", "filterCity", "filterCategory", "filterRep"].forEach(id => {
+                document.getElementById(id).addEventListener("change", processMetricsEngine);
+            });
+        });
+
+        function loadDataset(data) {
+            rawDataset = data;
+            populateFilterSlices();
+            processMetricsEngine();
+        }
+
+        // CSV Parser Engine
+        function triggerCSVProcessing(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            document.getElementById("upload-label").innerText = `📄 ${file.name}`;
+            
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const text = evt.target.result;
+                const rows = text.split("\n").map(r => r.trim()).filter(r => r.length > 0);
+                if(rows.length < 2) return;
+                
+                const headers = rows[0].split(",").map(h => h.replace(/["']/g, "").trim());
+                
+                const parsed = rows.slice(1).map(row => {
+                    // Safe split keeping strings together
+                    const values = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.replace(/["']/g, "").trim());
+                    let obj = {};
+                    headers.forEach((h, idx) => {
+                        let val = values[idx];
+                        if(["Units_Sold", "Unit_Price", "Total_Sales", "Discount_%", "Profit"].includes(h)) {
+                            val = parseFloat(val) || 0;
+                        }
+                        obj[h] = val;
+                    });
+                    return obj;
+                });
+                loadDataset(parsed);
+            };
+            reader.readAsText(file);
+        }
+
+        // Populates filter dropdown lists with unique elements
+        function populateFilterSlices() {
+            const cities = [...new Set(rawDataset.map(d => d.City))].sort();
+            const categories = [...new Set(rawDataset.map(d => d.Product_Category))].sort();
+            const reps = [...new Set(rawDataset.map(d => d.Sales_Rep))].sort();
+
+            updateDropdown("filterCity", cities);
+            updateDropdown("filterCategory", categories);
+            updateDropdown("filterRep", reps);
+        }
+
+        function updateDropdown(id, items) {
+            const select = document.getElementById(id);
+            select.innerHTML = `<option value="All">All ${id.replace("filter", "")}s</option>`;
+            items.forEach(item => {
+                if(item) select.innerHTML += `<option value="${item}">${item}</option>`;
+            });
+        }
+
+        // Core Business Logic: Aggregations & Rerendering
+        function processMetricsEngine() {
+            const fStart = document.getElementById("filterStartDate").value;
+            const fEnd = document.getElementById("filterEndDate").value;
+            const fCity = document.getElementById("filterCity").value;
+            const fCat = document.getElementById("filterCategory").value;
+            const fRep = document.getElementById("filterRep").value;
+
+            // Pipeline filter query
+            const dynamicSet = rawDataset.filter(row => {
+                if (fStart && new Date(row.Order_Date) < new Date(fStart)) return false;
+                if (fEnd && new Date(row.Order_Date) > new Date(fEnd)) return false;
+                if (fCity !== "All" && row.City !== fCity) return false;
+                if (fCat !== "All" && row.Product_Category !== fCat) return false;
+                if (fRep !== "All" && row.Sales_Rep !== fRep) return false;
+                return true;
+            });
+
+            // KPI Calculation routines
+            let totalSales = 0, totalProfit = 0, totalOrders = dynamicSet.length;
+            dynamicSet.forEach(d => {
+                totalSales += d.Total_Sales || 0;
+                totalProfit += d.Profit || 0;
+            });
+            let aov = totalOrders > 0 ? (totalSales / totalOrders) : 0;
+
+            // Update KPI elements
+            document.getElementById("kpiSales").innerText = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalSales);
+            document.getElementById("kpiProfit").innerText = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalProfit);
+            document.getElementById("kpiOrders").innerText = totalOrders;
+            document.getElementById("kpiAOV").innerText = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(aov);
+
+            // Matrix Aggregations 
+            let cityMap = {}, catMap = {}, repMap = {}, trendMap = {}, paymentMap = {}, productMap = {};
+            
+            dynamicSet.forEach(d => {
+                cityMap[d.City] = (cityMap[d.City] || 0) + d.Total_Sales;
+                catMap[d.Product_Category] = (catMap[d.Product_Category] || 0) + d.Total_Sales;
+                repMap[d.Sales_Rep] = (repMap[d.Sales_Rep] || 0) + d.Total_Sales;
+                paymentMap[d.Payment_Method] = (paymentMap[d.Payment_Method] || 0) + d.Total_Sales;
+                productMap[d.Product_Name] = (productMap[d.Product_Name] || 0) + d.Total_Sales;
+
+                // Month normalization (YYYY-MM)
+                if (d.Order_Date) {
+                    const month = d.Order_Date.substring(0, 7);
+                    trendMap[month] = (trendMap[month] || 0) + d.Total_Sales;
+                }
+            });
+
+            // Generate Top / Bottom Rankings
+            const sortedProducts = Object.entries(productMap).sort((a,b) => b[1] - a[1]);
+            buildTable("topProductsTable", sortedProducts.slice(0, 5));
+            buildTable("bottomProductsTable", sortedProducts.slice(-5).reverse());
+
+            // Build Charts
+            renderChart("chartTrend", "line", Object.keys(trendMap).sort(), [{
+                label: 'Monthly Sales', data: Object.keys(trendMap).sort().map(k => trendMap[k]), borderColor: '#4f46e5', tension: 0.2, fill: false
+            }]);
+
+            renderChart("chartCategory", "doughnut", Object.keys(catMap), [{
+                data: Object.values(catMap), backgroundColor: ['#4f46e5', '#06b6d4', '#f59e0b', '#ec4899', '#10b981']
+            }]);
+
+            renderChart("chartCity", "bar", Object.keys(cityMap), [{
+                label: 'Sales ($)', data: Object.values(cityMap), backgroundColor: '#3b82f6', borderRadius: 6
+            }], { indexAxis: 'y' });
+
+            renderChart("chartRep", "bar", Object.keys(repMap), [{
+                label: 'Sales Revenue', data: Object.values(repMap), backgroundColor: '#10b981', borderRadius: 6
+            }]);
+
+            renderChart("chartPayment", "pie", Object.keys(paymentMap), [{
+                data: Object.values(paymentMap), backgroundColor: ['#6366f1', '#14b8a6', '#f43f5e', '#a855f7']
+            }]);
+
+            // Scatter / Analysis plots
+            const matrixPoints = dynamicSet.map(d => ({ x: d.Total_Sales, y: d.Profit }));
+            renderChart("chartProfitVsSales", "scatter", null, [{
+                label: 'Orders', data: matrixPoints, backgroundColor: '#f59e0b'
+            }], {
+                scales: { x: { title: { display: true, text: 'Sales ($)' } }, y: { title: { display: true, text: 'Profit ($)' } } }
+            });
+
+            const discountPoints = dynamicSet.map(d => ({ x: d["Discount_%"], y: d.Profit }));
+            renderChart("chartDiscountImpact", "scatter", null, [{
+                label: 'Erosion Matrix', data: discountPoints, backgroundColor: '#ef4444'
+            }], {
+                scales: { x: { title: { display: true, text: 'Discount %' } }, y: { title: { display: true, text: 'Profit ($)' } } }
+            });
+        }
+
+        function buildTable(id, items) {
+            const container = document.getElementById(id);
+            container.innerHTML = "";
+            if(items.length === 0) {
+                container.innerHTML = `<tr><td colspan="2" class="py-4 text-center text-slate-400">No records found</td></tr>`;
+                return;
+            }
+            items.forEach(([name, val]) => {
+                container.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-2.5 pr-2 truncate max-w-[200px]" title="${name}">${name}</td>
+                        <td class="py-2.5 text-right text-slate-950 font-semibold">${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val)}</td>
+                    </tr>`;
+            });
+        }
+
+        // Smart abstraction framework over ChartJS registry instances
+        function renderChart(id, type, labels, datasets, extraOptions = {}) {
+            if (instances[id]) {
+                instances[id].destroy();
+            }
+            
+            const ctx = document.getElementById(id).getContext('2d');
+            const baseOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: ["pie", "doughnut", "scatter"].includes(type) } }
+            };
+
+            instances[id] = new Chart(ctx, {
+                type: type,
+                data: { labels: labels, datasets: datasets },
+                options: Object.assign(baseOptions, extraOptions)
+            });
+        }
+    </script>
+</body>
+</html>
