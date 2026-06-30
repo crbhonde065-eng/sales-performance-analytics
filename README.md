@@ -55,8 +55,10 @@ If uploading a custom dataset into `sales performance analytics.html`, format yo
 
 ---
 
-## 🚀 Quick Start
+This dashboard was created with AI to incorporate optimal frontend and data patterns:
 
-1. **Clone the repo:** `git clone <your-repo-url>`
-2. **Open the App:** Double-click `sales performance analytics.html` to run the dashboard in your browser.
-3. **Upload Data:** Click the **📁 Upload Data CSV** button to load your custom pipeline dataset.
+Pre-Aggregated Matrix: To maximize client-side speed, AI pre-compiled a complex database of transactions into optimized JavaScript objects (FULL) for lag-free chart loads.
+
+Interactive State Engine: AI structured an instant filtering pipeline (applyFilters) that dynamically recalibrates core KPIs, cross-calculates margins, and re-renders active chart views on the fly.
+
+Modern UI Layout: Built using modern dark-theme best practices, responsive grid distributions, and micro-interactions powered by CSS Grid and Flexbox.
